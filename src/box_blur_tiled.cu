@@ -204,5 +204,5 @@ int main() {
     cudaFree(deviceInput);
     cudaFree(deviceOutput);
 
-    return 0;
+    return mismatches == 0 ? 0 : 2;
 }
