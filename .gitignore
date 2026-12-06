@@ -8,3 +8,4 @@ Debug/
 Release/
 images/sample.*
 results/box_blur_real_gpu.*
+results/*.ncu-repz

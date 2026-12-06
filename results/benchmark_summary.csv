@@ -3,4 +3,5 @@ filter,version,image_size,repeats,median_kernel_ms,median_total_ms,pixel_mismatc
 3x3 box blur,shared memory,1920x1080,5,0.351,1.591,0
 7x7 box blur,basic,1920x1080,5,0.844,2.093,0
 7x7 box blur,shared memory,1920x1080,5,0.623,1.884,0
-7x7 box blur,separable two-pass,",1920x1080",5,0.472,1.901,0
+7x7 box blur,separable two-pass (16x16),1920x1080,5,0.472,1.901,0
+7x7 box blur,separable two-pass (32x8),1920x1080,5,0.453,1.974,0

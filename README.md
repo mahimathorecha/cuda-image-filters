@@ -93,3 +93,14 @@ box_blur_pgm.exe
 This version uses two GPU passes: one sums horizontal neighbors, and the next sums vertical neighbors. It keeps intermediate sums in an integer buffer and divides once at the end. The result matched the direct CPU 7x7 reference with zero pixel mismatches.
 
 On my GTX 1650, across five runs at 1920x1080, the median GPU kernel time was 0.472 ms and median total time including transfers was 1.901 ms. The kernel time was lower than the basic and shared-memory versions, but total time was about the same as the shared-memory version. These measurements are specific to this laptop and may vary.
+
+## CUDA block-shape profiling experiment
+
+Nsight Compute flagged inefficient global-memory access in the initial 16x16 block configuration. I changed the block to 32x8, keeping 256 threads per block so each warp covers 32 adjacent x positions.
+
+| Configuration | Median kernel time | Median total time | Pixel mismatches |
+|---|---:|---:|---:|
+| 16x16 | 0.472 ms | 1.901 ms | 0 |
+| 32x8 | 0.453 ms | 1.974 ms | 0 |
+
+In the Nsight Compute profile for `horizontalPass`, excessive global-memory sectors decreased from 54% to 35%, and average bytes used per sector increased from 11.2 to 17.3 out of 32. The kernel median improved slightly, while total time did not improve in these runs. The profiler’s estimated speedups are potential upper bounds, not measured application speedups.

@@ -135,7 +135,7 @@ int main() {
         cudaMemcpyHostToDevice
     ));
 
-    dim3 threads(16, 16);
+    dim3 threads(32, 8);
     dim3 blocks(
         (width + threads.x - 1) / threads.x,
         (height + threads.y - 1) / threads.y
