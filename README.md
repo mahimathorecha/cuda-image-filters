@@ -87,3 +87,9 @@ Build and run from the project folder in the Visual Studio Developer Command Pro
 ```cmd
 nvcc -arch=sm_75 src\box_blur_pgm.cu -o box_blur_pgm.exe
 box_blur_pgm.exe
+
+## Separable 7x7 box blur
+
+This version uses two GPU passes: one sums horizontal neighbors, and the next sums vertical neighbors. It keeps intermediate sums in an integer buffer and divides once at the end. The result matched the direct CPU 7x7 reference with zero pixel mismatches.
+
+On my GTX 1650, across five runs at 1920x1080, the median GPU kernel time was 0.472 ms and median total time including transfers was 1.901 ms. The kernel time was lower than the basic and shared-memory versions, but total time was about the same as the shared-memory version. These measurements are specific to this laptop and may vary.
