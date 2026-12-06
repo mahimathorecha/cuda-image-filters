@@ -1,0 +1,5 @@
+filter,version,image_size,repeats,median_kernel_ms,median_total_ms,pixel_mismatches
+3x3 box blur,basic,1920x1080,5,0.317,1.606,0
+3x3 box blur,shared memory,1920x1080,5,0.351,1.591,0
+7x7 box blur,basic,1920x1080,5,0.844,2.093,0
+7x7 box blur,shared memory,1920x1080,5,0.623,1.884,0
