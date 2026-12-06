@@ -75,3 +75,15 @@ The programs write PGM images to results/, including grayscale_gpu.pgm, box_blur
 - Add in-process warm-up and repeated timing.
 - Benchmark multiple image sizes and tile dimensions.
 - Use a GPU profiler to inspect memory behavior and occupancy.
+
+## Blur a real PGM image
+
+`src/box_blur_pgm.cu` reads a grayscale PGM image from `images/sample.pgm`, applies a 3x3 box blur on the CPU and GPU, compares the results, and saves the GPU output as `results/box_blur_real_gpu.pgm`.
+
+The sample image and generated output are excluded from Git. To try this program, place your own binary P5 PGM image at `images/sample.pgm`.
+
+Build and run from the project folder in the Visual Studio Developer Command Prompt:
+
+```cmd
+nvcc -arch=sm_75 src\box_blur_pgm.cu -o box_blur_pgm.exe
+box_blur_pgm.exe
