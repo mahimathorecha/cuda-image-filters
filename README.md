@@ -1,88 +1,77 @@
-\# CUDA Image Filters: CPU vs GPU
+# CUDA Image Filters: CPU vs GPU
 
+A CUDA C++ learning project that implements image filters on the CPU and NVIDIA GPU, checks output correctness, and compares a basic blur kernel with a shared-memory tiled kernel.
 
+## Filters
 
-A learning project comparing CPU and CUDA implementations of image-processing filters on an NVIDIA GeForce GTX 1650.
+- RGB to grayscale conversion
+- 3x3 box blur
+- 7x7 box blur
+- Sobel edge detection using the L1 magnitude: |Gx| + |Gy|
+- Shared-memory tiled versions of the 3x3 and 7x7 box blurs
 
+Each program currently generates a synthetic image in memory, compares CPU and GPU outputs, and saves a grayscale PGM output in results/.
 
+## Hardware and tools
 
-\## Filters
+- GPU: NVIDIA GeForce GTX 1650, 4 GB
+- OS: Windows
+- CUDA Toolkit: 13.5
+- Host compiler: MSVC from Visual Studio Community 2026
+- GPU architecture target: sm_75
 
+## Build and run
 
-
-\- Grayscale conversion
-
-\- 3×3 box blur
-
-\- 7×7 box blur
-
-\- Sobel edge detection using the L1 magnitude: `|Gx| + |Gy|`
-
-\- A shared-memory tiled implementation of the 3×3 and 7×7 box blurs
-
-
-
-Each program compares its GPU output with a CPU reference and saves a grayscale PGM image in `results/`.
-
-
-
-\## Hardware and tools
-
-
-
-\- GPU: NVIDIA GeForce GTX 1650, 4 GB
-
-\- Operating system: Windows
-
-\- CUDA Toolkit: 13.5
-
-\- Compiler: Microsoft Visual C++ from Visual Studio Community 2026
-
-\- GPU target: `sm\_75`
-
-
-
-\## Build and run
-
-
-
-Open a Visual Studio 2026 Developer Command Prompt configured for x64, then run these commands from the project folder:
-
-
+Use an x64 Visual Studio Developer Command Prompt from the project root:
 
 ```cmd
-
-nvcc -arch=sm\_75 src\\grayscale.cu -o grayscale.exe
-
+nvcc -arch=sm_75 src\grayscale.cu -o grayscale.exe
 grayscale.exe
 
+nvcc -arch=sm_75 src\box_blur.cu -o box_blur.exe
+box_blur.exe
 
+nvcc -arch=sm_75 src\box_blur_tiled.cu -o box_blur_tiled.exe
+box_blur_tiled.exe
 
-nvcc -arch=sm\_75 src\\box\_blur.cu -o box\_blur.exe
-
-box\_blur.exe
-
-
-
-nvcc -arch=sm\_75 src\\box\_blur\_tiled.cu -o box\_blur\_tiled.exe
-
-box\_blur\_tiled.exe
-
-
-
-nvcc -arch=sm\_75 src\\sobel.cu -o sobel.exe
-
+nvcc -arch=sm_75 src\sobel.cu -o sobel.exe
 sobel.exe
 
+nvcc -arch=sm_75 src\box_blur_7x7.cu -o box_blur_7x7.exe
+box_blur_7x7.exe
 
+nvcc -arch=sm_75 src\box_blur_7x7_tiled.cu -o box_blur_7x7_tiled.exe
+box_blur_7x7_tiled.exe
+```
 
-nvcc -arch=sm\_75 src\\box\_blur\_7x7.cu -o box\_blur\_7x7.exe
+## Benchmark results
 
-box\_blur\_7x7.exe
+The blur programs were each run five times on a generated 1920x1080 grayscale input. The CSV contains median timings.
 
+| Filter | Version | Median kernel (ms) | Median GPU total, including transfers (ms) | Mismatches |
+|---|---|---:|---:|---:|
+| 3x3 box blur | Basic | 0.317 | 1.606 | 0 |
+| 3x3 box blur | Shared memory | 0.351 | 1.591 | 0 |
+| 7x7 box blur | Basic | 0.844 | 2.093 | 0 |
+| 7x7 box blur | Shared memory | 0.623 | 1.884 | 0 |
 
+For the 7x7 blur, shared memory reduced the median kernel time by about 26% and total GPU time by about 10% in these runs. For the 3x3 blur, shared memory did not reduce kernel time. These measurements are specific to this laptop and workload.
 
-nvcc -arch=sm\_75 src\\box\_blur\_7x7\_tiled.cu -o box\_blur\_7x7\_tiled.exe
+## Timing notes
 
-box\_blur\_7x7\_tiled.exe
+- CPU time measures the CPU filter loop.
+- GPU kernel time is measured with CUDA events.
+- GPU total time includes host-to-device transfer, kernel execution, and device-to-host transfer; it excludes allocation and initial setup.
+- The current programs use generated test images and do not yet load photographs from disk.
+- Treat these as local benchmark results, not universal performance claims.
 
+## Output files
+
+The programs write PGM images to results/, including grayscale_gpu.pgm, box_blur_gpu.pgm, box_blur_tiled_gpu.pgm, sobel_gpu.pgm, box_blur_7x7_gpu.pgm, and box_blur_7x7_tiled_gpu.pgm.
+
+## Next improvements
+
+- Add loading for real PGM or PPM image files.
+- Add in-process warm-up and repeated timing.
+- Benchmark multiple image sizes and tile dimensions.
+- Use a GPU profiler to inspect memory behavior and occupancy.
